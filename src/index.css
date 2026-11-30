@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-red-600: #9e3b3b;
+  --color-red-700: #7f2d2d;
+}
+
+html {
+  scroll-behavior: smooth;
+}
