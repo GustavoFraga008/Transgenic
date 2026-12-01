@@ -7,34 +7,51 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const SLIDES = [
+interface SlideItem {
+  src: string;
+  alt: string;
+}
+
+const SLIDES: SlideItem[] = [
   {
-    src: "/abertura.jpg",
-    alt: "Abertura do transporte náutico especializado Transgenic",
+    src: "/images/barco-01.jpg",
+    alt: "Transporte de lancha de grande porte Transgenic",
   },
   {
-    src: "/barco1.jpg",
-    alt: "Operação de içamento e transporte náutico Transgenic 1",
+    src: "/images/barco-03.jpg",
+    alt: "Operação com embarcação Transgenic",
   },
   {
-    src: "/barco2.jpg",
-    alt: "Transporte rodoviário especializado de embarcação 2",
+    src: "/images/operacao-22.jpg",
+    alt: "Carga pesada e logística Transgenic",
   },
   {
-    src: "/barco3.jpg",
-    alt: "Logística náutica com segurança em todo o Brasil 3",
+    src: "/images/barco-06.jpg",
+    alt: "Berço e amarração para transporte seguro Transgenic",
   },
   {
-    src: "/barco4.jpg",
-    alt: "Transporte rodoviário de embarcação 4",
+    src: "/images/operacao-07.jpg",
+    alt: "Equipe especializada em movimentação náutica Transgenic",
   },
   {
-    src: "/barco5.jpg",
-    alt: "Operação de transporte náutico pesado 5",
+    src: "/images/operacao-12.jpg",
+    alt: "Transporte rodoviário de barcos e iates Transgenic",
   },
   {
-    src: "/barco6.jpg",
-    alt: "Logística especializada de embarcações 6",
+    src: "/images/operacao-25.jpg",
+    alt: "Logística pesada Transgenic",
+  },
+  {
+    src: "/images/operacao-19.jpg",
+    alt: "Preparação de embarcação para transporte Transgenic",
+  },
+  {
+    src: "/images/operacao-26.jpg",
+    alt: "Transporte náutico especializado Transgenic",
+  },
+  {
+    src: "/images/operacao-18.jpg",
+    alt: "Operação de transporte rodoviário Transgenic",
   },
 ];
 
@@ -104,11 +121,7 @@ export function BoatCarousel({ children }: BoatCarouselProps) {
           src={slide.src}
           alt={slide.alt}
           draggable={false}
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
-            index === 0
-              ? "object-right scale-95 translate-x-8 sm:translate-x-14 lg:translate-x-24"
-              : "object-right"
-          } ${
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
             index === currentIndex
               ? "opacity-100"
               : "pointer-events-none opacity-0"
@@ -118,7 +131,7 @@ export function BoatCarousel({ children }: BoatCarouselProps) {
 
       {/* Gradiente para garantir leitura nítida do texto à esquerda */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-transparent"
         aria-hidden="true"
       />
 

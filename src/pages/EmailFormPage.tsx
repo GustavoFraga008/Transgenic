@@ -1,13 +1,36 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Send, CheckCircle2, Loader2 } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Send,
+  CheckCircle2,
+  Loader2,
+  Ship,
+  Anchor,
+} from "lucide-react";
 
-const WEB3FORMS_KEY = "0ddd90ab-de78-4a56-9441-9d6141a87869";
+type TipoPorte = "grande" | "pequeno";
+
+const WEB3FORMS_KEYS: Record<TipoPorte, string> = {
+  grande: "0ddd90ab-de78-4a56-9441-9d6141a87869",
+  pequeno: "COLE_AQUI_A_CHAVE_DO_SEGUNDO_EMAIL",
+};
 
 export function EmailFormPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tipoInicial: TipoPorte =
+    searchParams.get("tipo") === "pequeno" ? "pequeno" : "grande";
+
+  const [tipoPorte, setTipoPorte] = useState<TipoPorte>(tipoInicial);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [erro, setErro] = useState("");
+
+  function selecionarTipo(novoTipo: TipoPorte) {
+    setTipoPorte(novoTipo);
+    setSearchParams({ tipo: novoTipo }, { replace: true });
+    setErro("");
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,32 +44,58 @@ export function EmailFormPage() {
     const telefone = String(formData.get("telefone") || "").trim();
     const email = String(formData.get("email") || "").trim();
     const endereco = String(formData.get("endereco") || "").trim();
-    const alturaBarco = String(formData.get("altura_barco") || "").trim();
-    const larguraBarco = String(formData.get("largura_barco") || "").trim();
-    const comprimentoBarco = String(
-      formData.get("comprimento_barco") || "",
-    ).trim();
-    const pesoBarco = String(formData.get("peso_barco") || "").trim();
     const modelo = String(formData.get("modelo") || "").trim();
-    const valorSeguro = String(formData.get("valor_seguro") || "").trim();
     const origem = String(formData.get("origem") || "").trim();
     const destino = String(formData.get("destino") || "").trim();
+    const valorSeguro = String(formData.get("valor_seguro") || "").trim();
     const mensagem = String(formData.get("mensagem") || "").trim();
 
+    const rotuloPorte =
+      tipoPorte === "grande" ? "Grande Porte" : "Pequeno Porte";
+
     const payload = new FormData();
-    payload.append("access_key", WEB3FORMS_KEY);
-    payload.append("subject", `Cotacao Transgenic - ${modelo} (${nome})`);
+    payload.append("access_key", WEB3FORMS_KEYS[tipoPorte]);
+    payload.append(
+      "subject",
+      `Cotacao Transgenic [${rotuloPorte}] - ${modelo} (${nome})`,
+    );
     payload.append("from_name", "Site Transgenic");
     payload.append("replyto", email);
+    payload.append("Categoria", rotuloPorte);
     payload.append("Nome", nome);
     payload.append("Telefone", telefone);
     payload.append("E-mail", email);
     payload.append("Endereco", endereco);
-    payload.append("Altura do Barco", alturaBarco);
-    payload.append("Largura do Barco", larguraBarco);
-    payload.append("Comprimento do Barco", comprimentoBarco);
-    payload.append("Peso do Barco", pesoBarco);
     payload.append("Modelo", modelo);
+
+    if (tipoPorte === "grande") {
+      payload.append(
+        "Altura do Barco",
+        String(formData.get("altura_barco") || "").trim(),
+      );
+      payload.append(
+        "Largura do Barco",
+        String(formData.get("largura_barco") || "").trim(),
+      );
+      payload.append(
+        "Comprimento do Barco",
+        String(formData.get("comprimento_barco") || "").trim(),
+      );
+      payload.append(
+        "Peso do Barco",
+        String(formData.get("peso_barco") || "").trim(),
+      );
+    } else {
+      payload.append(
+        "Comprimento / Tamanho",
+        String(formData.get("comprimento_barco") || "").trim(),
+      );
+      payload.append(
+        "Possui Carreta Rodoviaria",
+        String(formData.get("possui_carreta") || "").trim(),
+      );
+    }
+
     payload.append("Valor Para Efeito do Seguro", valorSeguro);
     payload.append("Origem/Marina", origem);
     payload.append("Destino/Marina", destino);
@@ -93,8 +142,75 @@ export function EmailFormPage() {
           <span className="text-[#801818]">formulário abaixo</span>
         </h1>
         <p className="mt-2 text-sm font-semibold text-neutral-700">
-          Campos com (*) são obrigatórios
+          Selecione o porte da embarcação ou carga e preencha os campos com (*)
         </p>
+
+        {/* Seletor de Porte */}
+        <div
+          role="tablist"
+          aria-label="Tipo de carga ou embarcação"
+          className="mt-6 grid gap-3 sm:grid-cols-2"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tipoPorte === "grande"}
+            onClick={() => selecionarTipo("grande")}
+            className={`flex cursor-pointer items-start gap-3.5 rounded-xl border-2 p-4 text-left transition ${
+              tipoPorte === "grande"
+                ? "border-[#801818] bg-[#801818]/5 shadow-xs"
+                : "border-neutral-300 bg-white hover:border-black"
+            }`}
+          >
+            <div
+              className={`mt-0.5 rounded-lg p-2 ${
+                tipoPorte === "grande"
+                  ? "bg-[#801818] text-white"
+                  : "bg-neutral-100 text-neutral-700"
+              }`}
+            >
+              <Anchor className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-black sm:text-base">
+                Grande Porte
+              </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
+                Lanchas maiores, veleiros, iates e cargas pesadas indivisíveis
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tipoPorte === "pequeno"}
+            onClick={() => selecionarTipo("pequeno")}
+            className={`flex cursor-pointer items-start gap-3.5 rounded-xl border-2 p-4 text-left transition ${
+              tipoPorte === "pequeno"
+                ? "border-[#801818] bg-[#801818]/5 shadow-xs"
+                : "border-neutral-300 bg-white hover:border-black"
+            }`}
+          >
+            <div
+              className={`mt-0.5 rounded-lg p-2 ${
+                tipoPorte === "pequeno"
+                  ? "bg-[#801818] text-white"
+                  : "bg-neutral-100 text-neutral-700"
+              }`}
+            >
+              <Ship className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-black sm:text-base">
+                Pequeno Porte
+              </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
+                Jet skis, barcos de alumínio, pequenas lanchas e cargas leves
+              </p>
+            </div>
+          </button>
+        </div>
 
         {enviado ? (
           <div className="mt-8 rounded-xl border border-emerald-700 bg-emerald-50 p-6 text-center">
@@ -103,8 +219,11 @@ export function EmailFormPage() {
               E-mail enviado com sucesso!
             </h2>
             <p className="mt-1 text-sm text-neutral-700">
-              Recebemos os dados da sua embarcação e responderemos em breve no
-              e-mail informado.
+              Recebemos os dados da sua cotação de{" "}
+              <strong>
+                {tipoPorte === "grande" ? "Grande Porte" : "Pequeno Porte"}
+              </strong>{" "}
+              e responderemos em breve no e-mail informado.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
@@ -186,61 +305,108 @@ export function EmailFormPage() {
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="block text-sm font-semibold text-black">
-                  Altura do Barco <span className="text-[#801818]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="altura_barco"
-                  required
-                  placeholder="Ex.: 3,20 m"
-                  className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
-                />
-              </div>
+            {tipoPorte === "grande" ? (
+              <>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-black">
+                      Altura do Barco <span className="text-[#801818]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="altura_barco"
+                      required
+                      placeholder="Ex.: 3,20 m"
+                      className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-black">
-                  Largura do Barco <span className="text-[#801818]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="largura_barco"
-                  required
-                  placeholder="Ex.: 3,80 m"
-                  className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
-                />
-              </div>
-            </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-black">
+                      Largura do Barco <span className="text-[#801818]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="largura_barco"
+                      required
+                      placeholder="Ex.: 3,80 m"
+                      className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                    />
+                  </div>
+                </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="block text-sm font-semibold text-black">
-                  Comprimento do Barco <span className="text-[#801818]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="comprimento_barco"
-                  required
-                  placeholder="Ex.: 12,50 m (42 pés)"
-                  className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
-                />
-              </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-black">
+                      Comprimento do Barco{" "}
+                      <span className="text-[#801818]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="comprimento_barco"
+                      required
+                      placeholder="Ex.: 12,50 m (42 pés)"
+                      className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-black">
-                  Peso do Barco <span className="text-[#801818]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="peso_barco"
-                  required
-                  placeholder="Ex.: 8.500 kg"
-                  className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
-                />
+                  <div>
+                    <label className="block text-sm font-semibold text-black">
+                      Peso do Barco <span className="text-[#801818]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="peso_barco"
+                      required
+                      placeholder="Ex.: 8.500 kg"
+                      className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-semibold text-black">
+                    Comprimento / Tamanho{" "}
+                    <span className="text-[#801818]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="comprimento_barco"
+                    required
+                    placeholder="Ex.: 5,50 m (18 pés) ou Jet Ski"
+                    className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-black">
+                    Possui carreta rodoviária?{" "}
+                    <span className="text-[#801818]">*</span>
+                  </label>
+                  <select
+                    name="possui_carreta"
+                    required
+                    defaultValue=""
+                    className="mt-1.5 w-full rounded-lg border border-black bg-white px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
+                  >
+                    <option value="" disabled>
+                      Selecione uma opção
+                    </option>
+                    <option value="Sim, com carreta rodoviária">
+                      Sim, com carreta rodoviária
+                    </option>
+                    <option value="Sim, carreta de encalhe">
+                      Sim, carreta de encalhe
+                    </option>
+                    <option value="Não possui carreta">
+                      Não possui carreta
+                    </option>
+                  </select>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
@@ -251,7 +417,11 @@ export function EmailFormPage() {
                   type="text"
                   name="modelo"
                   required
-                  placeholder="Ex.: Curruíra 42"
+                  placeholder={
+                    tipoPorte === "grande"
+                      ? "Ex.: Curruíra 42"
+                      : "Ex.: Sea-Doo GTI / Lancha 19 pés"
+                  }
                   className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
                 />
               </div>
@@ -265,7 +435,11 @@ export function EmailFormPage() {
                   type="text"
                   name="valor_seguro"
                   required
-                  placeholder="Ex.: R$ 1.200.000,00"
+                  placeholder={
+                    tipoPorte === "grande"
+                      ? "Ex.: R$ 1.200.000,00"
+                      : "Ex.: R$ 95.000,00"
+                  }
                   className="mt-1.5 w-full rounded-lg border border-black px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-[#801818] focus:ring-2 focus:ring-[#801818]/20"
                 />
               </div>
@@ -287,7 +461,7 @@ export function EmailFormPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-black">
-                  Destino/Marina<span className="text-[#801818]">*</span>
+                  Destino/Marina <span className="text-[#801818]">*</span>
                 </label>
                 <input
                   type="text"
@@ -325,7 +499,8 @@ export function EmailFormPage() {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  Enviar e-mail
+                  Enviar cotação (
+                  {tipoPorte === "grande" ? "Grande" : "Pequeno"} Porte)
                 </>
               )}
             </button>

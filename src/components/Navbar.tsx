@@ -20,8 +20,8 @@ export function Navbar() {
 
   return (
     <header className="w-full bg-[#801818] text-white shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-5">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
             onClick={() => {
@@ -32,62 +32,49 @@ export function Navbar() {
             className="inline-flex shrink-0 cursor-pointer items-center rounded-lg bg-white px-2 py-1 shadow-xs transition hover:opacity-95 sm:px-2.5 sm:py-1.5"
           >
             <img
-              src="/logo-transgenic.jpg"
+              src="/images/logotransgenic.jpg"
               alt="Transgenic Transporte Náutico"
               className="h-9 w-auto max-w-[130px] object-contain sm:h-11 sm:max-w-[150px]"
             />
           </Link>
 
-          <p className="hidden max-w-[260px] text-left font-['Orbitron'] text-xs font-extrabold leading-snug tracking-normal text-white uppercase md:block lg:max-w-[310px] lg:text-sm">
-            Há 25 anos cuidando da sua embarcação em cada quilômetro.
-          </p>
-        </div>
+          {/* Navegação Desktop / Tablet */}
+          <nav className="hidden shrink-0 items-center gap-2.5 text-xs font-semibold md:flex lg:gap-3 lg:text-sm">
+            <Link
+              to="/quem-somos"
+              className="whitespace-nowrap rounded-lg border-2 border-white px-3.5 py-1.5 text-white transition hover:bg-white hover:text-[#801818]"
+            >
+              Quem Somos
+            </Link>
+            <button
+              type="button"
+              onClick={handleFaleConosco}
+              className="cursor-pointer whitespace-nowrap rounded-lg border-2 border-white px-3.5 py-1.5 text-white transition hover:bg-white hover:text-[#801818]"
+            >
+              Cotação
+            </button>
+          </nav>
 
-        {/* Navegação Desktop / Tablet */}
-        <nav className="hidden shrink-0 items-center gap-2.5 text-sm font-semibold md:flex lg:gap-3">
-          <Link
-            to="/quem-somos"
-            className="whitespace-nowrap rounded-lg border-2 border-white px-3.5 py-1.5 text-white transition hover:bg-white hover:text-[#801818]"
-          >
-            Quem Somos
-          </Link>
-          <Link
-            to="/cotacao"
-            className="whitespace-nowrap rounded-lg border-2 border-white px-3.5 py-1.5 text-white transition hover:bg-white hover:text-[#801818]"
-          >
-            Orçamento
-          </Link>
+          {/* Botão Mobile */}
           <button
             type="button"
-            onClick={handleFaleConosco}
-            className="cursor-pointer whitespace-nowrap rounded-lg border-2 border-white px-3.5 py-1.5 text-white transition hover:bg-white hover:text-[#801818]"
+            onClick={() => setMenuAberto((prev) => !prev)}
+            aria-expanded={menuAberto}
+            aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-white p-2 text-white transition hover:bg-white hover:text-[#801818] md:hidden"
           >
-            Fale Conosco
+            {menuAberto ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
-        </nav>
-
-        {/* Botão Hambúrguer Mobile */}
-        <button
-          type="button"
-          onClick={() => setMenuAberto((prev) => !prev)}
-          aria-expanded={menuAberto}
-          aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-white p-2 text-white transition hover:bg-white hover:text-[#801818] md:hidden"
-        >
-          {menuAberto ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+        </div>
       </div>
 
       {/* Menu Dropdown Mobile */}
       {menuAberto && (
         <div className="border-t border-white/20 px-4 pt-3 pb-4 md:hidden">
-          <p className="mb-3 font-['Orbitron'] text-xs font-bold leading-snug text-white/95 uppercase">
-            Há 25 anos cuidando da sua embarcação em cada quilômetro.
-          </p>
           <nav className="flex flex-col gap-2.5 text-sm font-semibold">
             <Link
               to="/quem-somos"
