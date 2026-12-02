@@ -69,7 +69,7 @@ export function Footer() {
             </p>
             <div className="flex items-start gap-2 text-xs leading-relaxed text-white/85">
               <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>Das 8h às 18h, incluindo domingos e feriados.</span>
+              <span>Platão 24 horas, incluindo domingos e feriados.</span>
             </div>
           </div>
         </div>
